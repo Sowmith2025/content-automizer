@@ -29,8 +29,15 @@ if "logs" not in st.session_state:
 
 # Load Env
 load_dotenv()
-if not os.getenv("GOOGLE_API_KEY"):
-    st.error("🚨 GOOGLE_API_KEY not found in .env file. Please check setup.")
+api_key = os.getenv("GOOGLE_API_KEY")
+if not api_key:
+    # Fallback to Streamlit Secrets (for Cloud Deployment)
+    if "GOOGLE_API_KEY" in st.secrets:
+        api_key = st.secrets["GOOGLE_API_KEY"]
+        os.environ["GOOGLE_API_KEY"] = api_key # Update env for other modules
+
+if not api_key:
+    st.error("🚨 GOOGLE_API_KEY not found. Please set it in .env or Streamlit Secrets.")
 
 # Custom CSS - GenEZ Theme
 st.markdown("""
