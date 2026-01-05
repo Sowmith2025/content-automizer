@@ -30,7 +30,16 @@ class ContentWriter:
 
         print(f"[ContentWriter] Writing scripts for {product}...")
 
-        if content_type == "Email Campaign":
+        # Get platform from memory (stored as "platform")
+        platform = self.memory.get("platform")
+        # Fallback for old sessions or simple content type mapping if needed
+        if not platform:
+             platform = "Email Campaign" if content_type == "Email Campaign" else "TikTok"
+             
+        print(f"[ContentWriter] Writing content for {platform}...")
+
+        if platform == "Email Campaign":
+             # ... (existing email logic) ...
             print("[ContentWriter] Drafting Email Campaign...")
             prompt = f"""
             You are an Email Marketing Specialist targeting {audience}.
@@ -54,21 +63,72 @@ class ContentWriter:
                 "cta_button": "Actionable button text"
             }}
             """
-        else:
-            print("[ContentWriter] Drafting Social Media Scripts...")
-            prompt = f"""
-            You are a Gen Z Content Writer. Create creative assets based on this Trend Report:
-            {json.dumps(trend_report)}
+        elif platform == "LinkedIn Post":
+             print("[ContentWriter] Drafting LinkedIn Post...")
+             prompt = f"""
+            You are a LinkedIn Thought Leader (but not cringe) targeting {audience}.
             
             PRODUCT CONTEXT:
             Product: {product}
             Description: {description}
             UVP: {uvp}
-            Target Audience: {audience}
+            
+            TREND CONTEXT:
+            {json.dumps(trend_report)}
+            
+            TASK:
+            Write a professional yet engaging LinkedIn post. It should be valuable, insightful, and subtly promote the product.
+            Use line breaks for readability.
             
             Return a strict JSON object:
             {{
-                "tiktok_script": {{
+                "linkedin_post": "The full text of the post including hashtags",
+                "image_idea": "A description of an image to attach"
+            }}
+            """
+
+        elif platform == "Twitter Thread":
+             print("[ContentWriter] Drafting Twitter Thread...")
+             prompt = f"""
+            You are a Twitter/X Viral content creator targeting {audience}.
+            
+            PRODUCT CONTEXT:
+            Product: {product}
+
+            Description: {description}
+            UVP: {uvp}
+            
+            TREND CONTEXT:
+            {json.dumps(trend_report)}
+            
+            TASK:
+            Write a captivating Twitter thread (3-5 tweets) about this product/trend.
+            
+            Return a strict JSON object:
+            {{
+                "tweets": ["Tweet 1 (Hook)", "Tweet 2 (Value)", "Tweet 3 (Proof)", "Tweet 4 (CTA)"]
+            }}
+            """
+        else:
+            # Default to Video Script (TikTok / Instagram Reels)
+            print(f"[ContentWriter] Drafting {platform} Script...")
+            prompt = f"""
+            You are a Content Creator for {platform} targeting {audience}.
+            
+            PRODUCT CONTEXT:
+            Product: {product}
+            Description: {description}
+            UVP: {uvp}
+            
+            TREND CONTEXT:
+            {json.dumps(trend_report)}
+            
+            TASK:
+            Create a viral video script tailored for {platform}.
+            
+            Return a strict JSON object:
+            {{
+                "video_script": {{
                     "hook": "Visual and Audio instructions for the first 3 seconds",
                     "timeline": [
                         {{
@@ -85,8 +145,7 @@ class ContentWriter:
                     "caption": "Overlay text for the video",
                     "script_body": "Full script summary (optional)"
                 }},
-                "instagram_caption": "Caption with emojis and hashtags",
-                "twitter_post": "Short punchy tweet"
+                "post_caption": "Caption for the post with hashtags"
             }}
             """
         
@@ -108,31 +167,34 @@ class ContentWriter:
                 return
             
              # Apply cringe filter to all text content
-             # Apply cringe filter to all text content
-             if content_type == "Email Campaign":
+             if platform == "Email Campaign":
                 if "subject_line" in data:
                     data["subject_line"] = self._cringe_filter(data["subject_line"])
                 if "email_body" in data:
                     data["email_body"] = self._cringe_filter(data["email_body"])
+             elif platform == "LinkedIn Post":
+                 if "linkedin_post" in data:
+                     data["linkedin_post"] = self._cringe_filter(data["linkedin_post"])
+             elif platform == "Twitter Thread":
+                 if "tweets" in data:
+                     data["tweets"] = [self._cringe_filter(t) for t in data["tweets"]]
              else:
-                 if "tiktok_script" in data:
-                    if "hook" in data["tiktok_script"]:
-                        data["tiktok_script"]["hook"] = self._cringe_filter(data["tiktok_script"]["hook"])
+                 # Video format
+                 if "video_script" in data:
+                    if "hook" in data["video_script"]:
+                        data["video_script"]["hook"] = self._cringe_filter(data["video_script"]["hook"])
                     
-                    # Filter timeline if exists
-                    if "timeline" in data["tiktok_script"]:
-                        for scene in data["tiktok_script"]["timeline"]:
+                    if "timeline" in data["video_script"]:
+                        for scene in data["video_script"]["timeline"]:
                             if "visual" in scene:
                                 scene["visual"] = self._cringe_filter(scene["visual"])
                             if "audio" in scene:
                                 scene["audio"] = self._cringe_filter(scene["audio"])
                                 
-                    if "caption" in data["tiktok_script"]:
-                        data["tiktok_script"]["caption"] = self._cringe_filter(data["tiktok_script"]["caption"])
-                 if "instagram_caption" in data:
-                    data["instagram_caption"] = self._cringe_filter(data["instagram_caption"])
-                 if "twitter_post" in data:
-                    data["twitter_post"] = self._cringe_filter(data["twitter_post"])
+                    if "caption" in data["video_script"]:
+                        data["video_script"]["caption"] = self._cringe_filter(data["video_script"]["caption"])
+                 if "post_caption" in data:
+                    data["post_caption"] = self._cringe_filter(data["post_caption"])
 
              self.memory.set("final_output", data)
              print("[ContentWriter] Content Generated.")

@@ -56,8 +56,13 @@ class TrendScout:
         REAL SEARCH RESULTS:
         {search_context}
         
-        Based on the search results above (and your knowledge), identify rising trends for: '{query}'.
-        Ensure the trends selected are relevant to the Product Description and UVP provided above.
+        Based on the search results above (and your knowledge), identify HIGHLY SPECIFIC and UNIQUE rising trends for: '{query}'.
+        CRITICAL: Do NOT simply return generic "TikTok Trend" or "Upbeat Pop". 
+        The trends MUST be tailored to the specific product vibe ("{description}") and its unique value proposition ("{uvp}").
+        For example, if it's a cozy coffee, find a "Cozy/Autumn" aesthetic. If it's a tech gadget, find a "Cyberpunk/Clean" aesthetic.
+        
+        Ensure the "meme_name", "audio_trend", and "visual_aesthetic" are DISTINCT and RELATABLE to this specific product.
+        DO NOT REUSE GENERIC OUTPUTS.
         
         Return a strict JSON object:
         {{
